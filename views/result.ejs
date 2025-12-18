@@ -1,0 +1,66 @@
+<div class="card">
+  <h2>Hasil Perhitungan Antrian M/M/s</h2>
+
+  <div>
+    <h3>Nilai L, W, Lq, Wq</h3>
+    <p>
+      L = <%= L.toFixed(3) %><br>
+      W = <%= W.toFixed(4) %><br>
+      Lq = <%= Lq.toFixed(3) %><br>
+      Wq = <%= Wq.toFixed(4) %>
+    </p>
+  </div>
+
+  <div>
+    <h3> Rekomendasi </h3>
+    <p><%= recommendation %></p>
+  </div>
+
+  <div>
+    <h3>Tabel Probabilitas P(n)</h3>
+    <table>
+      <thead>
+        <tr><th>n</th><th>P(n)</th><th>Kumulatif</th></tr>
+      </thead>
+      <tbody>
+      <% let cum=0; pn.forEach((p,i)=>{ cum+=p; %>
+        <tr>
+          <td><%= i %></td>
+          <td><%= p.toFixed(5) %></td>
+          <td><%= cum.toFixed(5) %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <h3>Grafik Distribusi P(n)</h3>
+    <canvas id="pnChart" height="300"></canvas>
+  </div>
+</div>
+
+<script>
+  const ctx = document.getElementById('pnChart');
+  const pnData = <%= JSON.stringify(pn) %>;
+  const labels = pnData.map((_,i)=>i);
+
+  new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels: labels,
+      datasets:[{
+        label:'P(n)',
+        data: pnData,
+        backgroundColor:'orange'
+      }]
+    },
+    options:{
+      scales:{
+        y:{beginAtZero:true, ticks:{color:'orange'}},
+        x:{ticks:{color:'orange'}},
+      },
+      plugins:{legend:{labels:{color:'orange'}}}
+    }
+  });
+</script>

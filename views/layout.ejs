@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#111;
+    --card:#1f1f1f;
+    --accent:#ff8000;
+    --accent-2:#ffa500;
+    --glass: rgba(255,255,255,0.03);
+    font-family:'Inter';
+  }
+  body{margin:0;background:var(--bg);color:#fff;min-height:100vh;}
+  .wrap{max-width:1100px;margin:30px auto;padding:20px;}
+  nav{display:flex;gap:10px;margin-bottom:20px;}
+  nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent-2));font-weight:600;}
+  .card{background:var(--card);padding:20px;border-radius:12px;margin-bottom:20px;}
+  input,select{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:none;background:var(--glass);color:#fff;}
+  button{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:10px 14px;border-radius:10px;color:#fff;cursor:pointer;font-weight:600;margin-top:10px;}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;}
+  th,td{padding:6px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="/">Home</a>
+    <a href="/input">Input</a>
+    <a href="/result">Result</a>
+    <a href="/history">History</a>
+    <a href="/keterangan">Keterangan</a>
+  </nav>
+  <%- body %>
+</div>
+</body>
+</html>

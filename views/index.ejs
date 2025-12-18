@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Kalkulator Antrian M/M/s — Teknik Industri</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    body{
+      margin:0;
+      font-family:Inter, sans-serif;
+      background:#f4f6f8;
+      color:#1f2937;
+    }
+    .wrap{
+      max-width:1100px;
+      margin:30px auto;
+      padding:24px;
+    }
+    h1{margin-bottom:6px}
+    .subtitle{color:#6b7280;margin-bottom:24px}
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      padding:20px;
+      box-shadow:0 4px 12px rgba(0,0,0,.08);
+    }
+    label{
+      font-weight:600;
+      display:block;
+      margin-top:12px;
+    }
+    input,select{
+      width:100%;
+      padding:8px;
+      margin-top:6px;
+      border-radius:6px;
+      border:1px solid #d1d5db;
+    }
+    button{
+      margin-top:16px;
+      padding:10px;
+      width:100%;
+      border:none;
+      border-radius:8px;
+      background:#2563eb;
+      color:white;
+      font-weight:600;
+      cursor:pointer;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      font-size:13px;
+    }
+    th,td{
+      padding:6px;
+      border-bottom:1px solid #e5e7eb;
+      text-align:center;
+    }
+    canvas{margin-top:10px}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>Kalkulator Antrian M/M/s</h1>
+  <div class="subtitle">Sistem Antrian – Teknik Industri</div>
+
+  <div class="grid">
+    <!-- INPUT -->
+    <div class="card">
+      <label>λ (Tingkat Kedatangan)</label>
+      <input id="lambda" type="number" step="any">
+
+      <label>μ (Tingkat Pelayanan)</label>
+      <input id="mu" type="number" step="any">
+
+      <label>Jumlah Server (s)</label>
+      <select id="servers">
+        <option>1</option><option>2</option>
+        <option>3</option><option>4</option>
+      </select>
+
+      <button onclick="hitung()">Hitung Sistem</button>
+
+      <h3>Hasil Perhitungan</h3>
+      <div id="hasil"></div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="card">
+      <h3>Distribusi Probabilitas P(n)</h3>
+      <canvas id="pnChart" height="300"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Tabel Probabilitas P(n)</h3>
+    <table>
+      <thead>
+        <tr><th>n</th><th>P(n)</th></tr>
+      </thead>
+      <tbody id="pnTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function fact(n){
+  let f=1;
+  for(let i=2;i<=n;i++) f*=i;
+  return f;
+}
+
+let chart;
+
+function hitung(){
+  const lambda=parseFloat(document.getElementById('lambda').value);
+  const mu=parseFloat(document.getElementById('mu').value);
+  const s=parseInt(document.getElementById('servers').value);
+
+  if(!lambda || !mu || !s){
+    alert("Input belum lengkap");
+    return;
+  }
+
+  const a=lambda/mu;
+  const rho=a/s;
+  if(rho>=1){
+    alert("Sistem tidak stabil (ρ ≥ 1)");
+    return;
+  }
+
+  let sum=0;
+  for(let n=0;n<s;n++) sum+=Math.pow(a,n)/fact(n);
+  const P0=1/(sum+(Math.pow(a,s)/(fact(s)*(1-rho))));
+  const Lq=(P0*Math.pow(a,s)*rho)/(fact(s)*Math.pow(1-rho,2));
+  const Wq=Lq/lambda;
+  const W=Wq+1/mu;
+  const L=lambda*W;
+
+  document.getElementById('hasil').innerHTML=
+    `L = ${L.toFixed(3)}<br>
+     W = ${W.toFixed(4)}<br>
+     Lq = ${Lq.toFixed(3)}<br>
+     Wq = ${Wq.toFixed(4)}`;
+
+  let labels=[], data=[];
+  document.getElementById('pnTable').innerHTML="";
+  for(let n=0;n<=10;n++){
+    let pn=n<s
+      ? (Math.pow(a,n)/fact(n))*P0
+      : (Math.pow(a,n)/(fact(s)*Math.pow(s,n-s)))*P0;
+
+    labels.push(n);
+    data.push(pn);
+
+    pnTable.innerHTML+=
+      `<tr><td>${n}</td><td>${pn.toFixed(5)}</td></tr>`;
+  }
+
+  if(chart) chart.destroy();
+  chart=new Chart(document.getElementById('pnChart'),{
+    type:'bar',
+    data:{
+      labels:labels,
+      datasets:[{
+        label:'P(n)',
+        data:data
+      }]
+    },
+    options:{
+      scales:{y:{beginAtZero:true}}
+    }
+  });
+}
+</script>
+
+</body>
+</html>
